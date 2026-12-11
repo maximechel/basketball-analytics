@@ -426,6 +426,21 @@
       </div>
     </div>
 
+    <!-- Import CSV des tests -->
+    <div class="card" style="margin-bottom:1rem;border-color:var(--orange)">
+      <div class="card-title" style="color:var(--orange)">📥 Importer les résultats des tests (CSV)</div>
+      <p style="font-size:.82rem;color:var(--muted);margin-bottom:.8rem">Import dans la promotion affichée : <b id="csv-promo" style="color:var(--text)"></b>. Les athlètes absents sont créés, les autres sont complétés (rien n'est supprimé). Tout reste modifiable ensuite à la main.</p>
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end">
+        <div class="field" style="margin:0"><label>Date de séance (si absente du CSV)</label><input type="date" id="csv-date" style="width:auto"></div>
+        <label class="btn btn-primary" style="cursor:pointer">
+          ⬆ Choisir un fichier CSV
+          <input type="file" accept=".csv,.txt" style="display:none" onchange="importCSV(event)">
+        </label>
+        <button class="btn btn-secondary" onclick="downloadCsvTemplate()">⬇ Modèle CSV</button>
+      </div>
+      <div id="csv-feedback" style="margin-top:.6rem;font-size:.82rem;display:none"></div>
+    </div>
+
     <!-- Export PDF -->
     <div class="card" style="margin-bottom:1rem;border-color:var(--green)">
       <div class="card-title" style="color:var(--green)">📄 Compte-rendu PDF</div>
@@ -1016,6 +1031,8 @@ function calcAge(dob) {
 }
 
 function renderManage() {
+  const cp = document.getElementById('csv-promo'); if (cp) cp.textContent = 'Promo ' + currentPromo;
+  const cd = document.getElementById('csv-date'); if (cd && !cd.value) cd.value = new Date().toISOString().slice(0,10);
   renderLogoPreview();
   renderPdfAthleteList();
   document.getElementById('manage-list').innerHTML = appData.athletes.map(a => {
@@ -1550,6 +1567,115 @@ function confirmDelete(type, id, label, aid=null) {
 }
 
 function closeModal() { document.getElementById('modal').style.display='none'; }
+
+// ════════════════════════════════════════════════════════
+//  IMPORT CSV DES TESTS
+// ════════════════════════════════════════════════════════
+const csvNorm = s => String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+
+// Reconnaissance des colonnes (ordre = priorité)
+const CSV_COLS = [
+  ['prenom',      n => n.includes('prenom')],
+  ['dob',         n => n.includes('naissance') || n==='dob'],
+  ['date',        n => n.includes('date')],
+  ['nom',         n => ['athlete','athletes','nom','nomathlete','joueur','joueurs','name'].includes(n)],
+  ['poids',       n => n.startsWith('poids')],
+  ['taille',      n => n.startsWith('taille')],
+  ['poste',       n => n==='poste'],
+  ['cmj_pmax_kg', n => n.includes('cmj') && n.includes('pmax') && n.includes('kg')],
+  ['cmj_h',       n => n.includes('cmj') && (n.includes('hauteur') || n.endsWith('cm') || n==='cmj')],
+  ['sj_pmax_kg',  n => n.includes('sj')  && n.includes('pmax') && n.includes('kg')],
+  ['sj_h',        n => n.includes('sj')  && (n.includes('hauteur') || n.endsWith('cm') || n==='sj')],
+  ['squat_pdc',   n => n.includes('pdc')],
+  ['squat',       n => n.includes('squat')],
+  ['test_aus',    n => n.includes('austral')],
+  ['t_test',      n => n.includes('ttest')],
+  ['vift',        n => n.includes('vift')],
+  ['vo2max',      n => n.includes('vo2')]
+];
+
+function csvParse(text) {
+  text = text.replace(/^﻿/,'');
+  const first = text.split(/\r?\n/).find(l=>l.trim()) || '';
+  const delim = [';','\t',','].map(d=>[d, first.split(d).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i=0;i<text.length;i++) {
+    const c = text[i];
+    if (q) { if (c==='"') { if (text[i+1]==='"') { cell+='"'; i++; } else q=false; } else cell+=c; }
+    else if (c==='"') q = true;
+    else if (c===delim) { row.push(cell); cell=''; }
+    else if (c==='\n' || c==='\r') { if (c==='\r' && text[i+1]==='\n') i++; row.push(cell); cell=''; if (row.some(x=>x.trim()!=='')) rows.push(row); row=[]; }
+    else cell+=c;
+  }
+  row.push(cell); if (row.some(x=>x.trim()!=='')) rows.push(row);
+  return rows;
+}
+const csvNum = v => { if (v==null) return null; const s=String(v).trim().replace(/\s/g,'').replace(',','.').replace(/[^0-9.\-]/g,''); if(s==='') return null; const n=parseFloat(s); return isNaN(n)?null:n; };
+function csvDate(v) {
+  const s = String(v??'').trim(); if (!s) return null;
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
+  if (m) { const y = m[3].length===2 ? '20'+m[3] : m[3]; return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; }
+  return null;
+}
+
+function importCSV(event) {
+  const file = event.target.files[0]; if (!file) return;
+  const fb = document.getElementById('csv-feedback');
+  const show = (msg, ok) => { fb.style.display='block'; fb.style.color = ok ? 'var(--green)' : 'var(--red)'; fb.innerHTML = msg; };
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const rows = csvParse(e.target.result);
+      if (rows.length < 2) throw new Error('fichier vide ou sans ligne de données');
+      // Trouve la ligne d'en-tête (celle qui contient une colonne nom)
+      let hi = rows.findIndex(r => r.some(h => CSV_COLS.find(([k,f])=>k==='nom' && f(csvNorm(h)))));
+      if (hi < 0) throw new Error('colonne « Athlète » / « Nom » introuvable');
+      const map = {}; const used = new Set();
+      rows[hi].forEach((h,i) => { const n = csvNorm(h); for (const [k,f] of CSV_COLS) { if (!(k in map) && !used.has(i) && f(n)) { map[k]=i; used.add(i); break; } } });
+      const defDate = document.getElementById('csv-date').value || new Date().toISOString().slice(0,10);
+      const get = (r,k) => (k in map) ? r[map[k]] : null;
+
+      let nNew=0, nSessNew=0, nSessUpd=0, nSkip=0;
+      const findAth = nom => appData.athletes.find(a => csvNorm(a.nom) === csvNorm(nom));
+      let nextId = Math.max(0, ...appData.athletes.map(a=>+a.id||0)) + 1;
+
+      rows.slice(hi+1).forEach(r => {
+        let nom = String(get(r,'nom')??'').trim();
+        if (!nom) { nSkip++; return; }
+        const prenom = String(get(r,'prenom')??'').trim();
+        if (prenom) nom = `${nom} ${prenom}`;
+        let a = findAth(nom);
+        if (!a) { a = { id: nextId++, nom: nom.toUpperCase() === nom ? nom : nom, sessions: [] }; appData.athletes.push(a); nNew++; }
+        const dob = csvDate(get(r,'dob')); if (dob && !a.dob) a.dob = dob;
+        let t = csvNum(get(r,'taille')); if (t!=null) { if (t<3) t=Math.round(t*100); if(!a.taille) a.taille = t; }
+        const poste = String(get(r,'poste')??'').trim(); if (poste && !a.poste) a.poste = poste;
+
+        const date = csvDate(get(r,'date')) || defDate;
+        const vals = {};
+        ['poids','cmj_h','cmj_pmax_kg','sj_h','sj_pmax_kg','squat','squat_pdc','test_aus','t_test','vift','vo2max'].forEach(k => { const v = csvNum(get(r,k)); if (v!=null) vals[k]=v; });
+        let s = a.sessions.find(x => x.date === date);
+        if (s) { Object.assign(s, vals); nSessUpd++; }
+        else { s = Object.assign({ id: uid(), date }, vals); a.sessions.push(s); nSessNew++; }
+        // Force relative = squat / poids (comme dans le formulaire)
+        if (s.squat && s.poids) s.squat_pdc = +(s.squat / s.poids).toFixed(2);
+        enrichSession(s);
+      });
+      save(); renderManage();
+      const miss = Object.keys(map).length;
+      show(`✓ ${nNew} athlète(s) créé(s) · ${nSessNew} séance(s) créée(s) · ${nSessUpd} mise(s) à jour${nSkip?` · ${nSkip} ligne(s) ignorée(s)`:''}<br><span style="color:var(--muted)">${miss} colonne(s) reconnue(s) : ${Object.keys(map).join(', ')}</span>`, true);
+    } catch(err) { show('✗ Erreur : ' + err.message, false); }
+    event.target.value = '';
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function downloadCsvTemplate() {
+  const csv = 'Athlète;Date de naissance;Date de la séance;Poids (kg);Taille (cm);Poste;CMJ Hauteur (cm);CMJ Pmax (W/kg);SJ Hauteur (cm);SJ Pmax (W/kg);Squat (kg);Test Australien (N);T-Test (s);VIFT (km/h);VO2max (ml/kg/min)\n'
+            + 'DUPONT;12/02/2002;17/04/2026;77,4;185;Meneur;54,7;66,8;42,1;58,7;130;730;12,98;16,19;45\n';
+  const url = URL.createObjectURL(new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8'}));
+  const a = document.createElement('a'); a.href = url; a.download = 'modele-import-tests.csv'; a.click(); URL.revokeObjectURL(url);
+}
 
 // ════════════════════════════════════════════════════════
 //  PDF EXPORT

@@ -11,6 +11,8 @@ Application web de suivi physique et de statistiques de jeu pour le basketball �
   - **Points** et **Eval** (efficacité — Pts + Reb + Passes + Interceptions + Contres − tirs à 2/3 pts ratés − balles perdues) par joueur et par match
   - Onglet **Évolution joueur** : courbe sur la saison + moyennes par match (points, Eval, rebonds, passes, interceptions, contres, balles perdues, minutes)
   - Onglet **Équipe** : totaux par match (points, Eval, rendement offensif = points / possessions) et ratios de rebonds offensif/défensif (si les stats de l'équipe adverse sont renseignées), plus les moyennes sur la saison
+- **Promotions** — menu en haut pour changer de promotion (2025-2026 à 2029), chacune avec ses propres données
+- **Import CSV** (dans Gérer) — import des résultats de tests dans la promotion affichée (athlètes créés ou complétés, modèle CSV téléchargeable), modifiable ensuite à la main
 - **Gérer** — fiches athlètes (date de naissance, taille, poids, poste, informations médicales), export/import JSON pour sauvegarde
 
 ## Stockage des données
