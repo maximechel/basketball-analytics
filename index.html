@@ -224,6 +224,7 @@
 
 <header>
   <div class="logo">🏀 <span>Basketball</span> Analytics</div>
+  <select id="promo-select" onchange="switchPromo(this.value)" title="Promotion" style="width:auto;font-weight:600;border-color:var(--accent);padding:.35rem .6rem;flex-shrink:0"></select>
   <nav>
     <button onclick="showView('dashboard')" id="nav-dashboard">Tableau de bord</button>
     <button onclick="showView('evolution')" id="nav-evolution">Évolution</button>
@@ -634,7 +635,16 @@ function calcNotes(s) {
 // ════════════════════════════════════════════════════════
 //  DATA & PERSISTENCE
 // ════════════════════════════════════════════════════════
-const LS_KEY = 'bball_analytics_v2';
+const PROMOS = ['2025-2026','2026-2027','2027','2027-2028','2028','2028-2029','2029'];
+let currentPromo = localStorage.getItem('bball_promo');
+if (!PROMOS.includes(currentPromo)) currentPromo = PROMOS[0];
+// La 1re promotion garde la clé historique (données existantes conservées)
+const LS_KEY = currentPromo === PROMOS[0] ? 'bball_analytics_v2' : 'bball_analytics_v2__' + currentPromo;
+function switchPromo(p) {
+  save();
+  localStorage.setItem('bball_promo', p);
+  location.reload();
+}
 
 const SEED = {
   athletes: [
@@ -652,8 +662,9 @@ const SEED = {
 };
 
 function load() {
-  try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && d.athletes ? d : SEED; }
-  catch { return SEED; }
+  const empty = () => currentPromo === PROMOS[0] ? SEED : { athletes: [], matches: [] };
+  try { const d = JSON.parse(localStorage.getItem(LS_KEY)); return d && d.athletes ? d : empty(); }
+  catch { return empty(); }
 }
 function save() { localStorage.setItem(LS_KEY, JSON.stringify(appData)); }
 
@@ -1674,7 +1685,7 @@ async function generatePDF() {
     doc.setFontSize(13); doc.setFont('helvetica','bold');
     doc.text('Compte-rendu — Bilan Physique', tx, 11);
     doc.setFontSize(8); doc.setFont('helvetica','normal');
-    doc.text('Ruthène Coaching — Saison 2025-2026', tx, 19);
+    doc.text(`Ruthène Coaching — Promo ${currentPromo}`, tx, 19);
 
     // ── Athlete name strip ──
     doc.setFillColor(240,104,32);
@@ -1779,6 +1790,7 @@ async function generatePDF() {
 // ════════════════════════════════════════════════════════
 //  INIT
 // ════════════════════════════════════════════════════════
+document.getElementById('promo-select').innerHTML = PROMOS.map(p=>`<option value="${p}" ${p===currentPromo?'selected':''}>Promo ${p}</option>`).join('');
 showView('dashboard');
 renderLogoPreview();
 </script>
