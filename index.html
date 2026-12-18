@@ -238,7 +238,7 @@
 <main>
   <!-- ══ DASHBOARD ══ -->
   <div id="view-dashboard" class="view">
-    <div class="page-title">Tableau de bord <small>Dernière séance par athlète</small></div>
+    <div class="page-title">Tableau de bord <small>Résultat le plus récent de chaque test, par athlète</small></div>
     <div class="stat-cards" id="db-stats"></div>
     <div class="table-wrap">
       <table id="db-table">
@@ -253,6 +253,8 @@
           <th onclick="sortDash('sj_h')">SJ (cm)</th>
           <th onclick="sortDash('sj_vmax')">SJ Vmax (m/s)</th>
           <th onclick="sortDash('sj_fmax_kg')">SJ Fmax (N/kg)</th>
+          <th onclick="sortDash('th_ratio')">Triple saut (×taille)</th>
+          <th onclick="sortDash('th_lsi')">Triple saut LSI (%)</th>
           <th onclick="sortDash('squat_pdc')">Squat/PDC</th>
           <th onclick="sortDash('t_test')">T-Test (s)</th>
           <th onclick="sortDash('vo2max')">VO2max</th>
@@ -278,6 +280,12 @@
         <option value="cmj_fmax_kg">CMJ Force max relative (N/kg)</option>
         <option value="sj_vmax">SJ Vitesse max (m/s)</option>
         <option value="sj_fmax_kg">SJ Force max relative (N/kg)</option>
+        <option value="th_g">Triple saut — Distance gauche (cm)</option>
+        <option value="th_d">Triple saut — Distance droite (cm)</option>
+        <option value="th_ratio">Triple saut — Distance ÷ taille</option>
+        <option value="th_lsi">Triple saut — LSI symétrie (%)</option>
+        <option value="th_ctc_g">Triple saut — Contact moyen gauche (ms)</option>
+        <option value="th_ctc_d">Triple saut — Contact moyen droit (ms)</option>
         <option value="squat">Squat 1RM (kg)</option>
         <option value="squat_pdc">Squat / Poids corps</option>
         <option value="test_aus">Test Australien (N)</option>
@@ -441,8 +449,8 @@
       <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end">
         <div class="field" style="margin:0"><label>Date de séance (si absente du CSV)</label><input type="date" id="csv-date" style="width:auto"></div>
         <label class="btn btn-primary" style="cursor:pointer">
-          ⬆ Choisir un fichier CSV
-          <input type="file" accept=".csv,.txt" style="display:none" onchange="importCSV(event)">
+          ⬆ Choisir un ou plusieurs CSV
+          <input type="file" accept=".csv,.txt" multiple style="display:none" onchange="importCSV(event)">
         </label>
         <button class="btn btn-secondary" onclick="downloadCsvTemplate()">⬇ Modèle CSV</button>
       </div>
@@ -492,7 +500,7 @@
     <div class="card form-section" style="margin-bottom:1rem">
       <div class="form-section-title">Identité</div>
       <div class="form-grid">
-        <div class="field"><label>Athlète</label><select id="f-athlete"></select></div>
+        <div class="field"><label>Athlète</label><select id="f-athlete" onchange="autoCalc()"></select></div>
         <div class="field"><label>Date de séance</label><input type="date" id="f-date"></div>
         <div class="field"><label>Poids (kg)</label><input type="number" id="f-poids" step="0.1" oninput="autoCalc()"></div>
       </div>
@@ -570,12 +578,39 @@
       </div>
     </div>
 
+    <!-- Triple saut unilatéral -->
+    <div class="card form-section" style="margin-top:1rem">
+      <div class="form-section-title">Triple saut unilatéral <span style="font-weight:400;color:var(--muted);font-size:.72rem">— neuromusculaire</span></div>
+      <style>.th-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:.6rem}@media(max-width:800px){.th-grid{grid-template-columns:repeat(2,1fr)}}</style>
+        <div style="font-size:.78rem;font-weight:700;color:var(--orange);margin:.6rem 0 .3rem">Jambe gauche</div>
+        <div class="th-grid">
+          <div class="field"><label>Saut 1 (cm)</label><input type="number" id="f-th-g1" step="0.1" oninput="thSum('g')"></div>
+          <div class="field"><label>Saut 2 (cm)</label><input type="number" id="f-th-g2" step="0.1" oninput="thSum('g')"></div>
+          <div class="field"><label>Saut 3 (cm)</label><input type="number" id="f-th-g3" step="0.1" oninput="thSum('g')"></div>
+          <div class="field"><label>Distance totale (cm)</label><input type="number" id="f-th-g" step="0.1" oninput="autoCalc()"></div>
+          <div class="field"><label>Contact saut 1 (ms)</label><input type="number" id="f-th-cg1" step="1"></div>
+          <div class="field"><label>Contact saut 2 (ms)</label><input type="number" id="f-th-cg2" step="1"></div>
+        </div>
+        <div style="font-size:.78rem;font-weight:700;color:var(--blue);margin:.6rem 0 .3rem">Jambe droite</div>
+        <div class="th-grid">
+          <div class="field"><label>Saut 1 (cm)</label><input type="number" id="f-th-d1" step="0.1" oninput="thSum('d')"></div>
+          <div class="field"><label>Saut 2 (cm)</label><input type="number" id="f-th-d2" step="0.1" oninput="thSum('d')"></div>
+          <div class="field"><label>Saut 3 (cm)</label><input type="number" id="f-th-d3" step="0.1" oninput="thSum('d')"></div>
+          <div class="field"><label>Distance totale (cm)</label><input type="number" id="f-th-d" step="0.1" oninput="autoCalc()"></div>
+          <div class="field"><label>Contact saut 1 (ms)</label><input type="number" id="f-th-cd1" step="1"></div>
+          <div class="field"><label>Contact saut 2 (ms)</label><input type="number" id="f-th-cd2" step="1"></div>
+        </div>
+      <div class="note-preview" style="margin-top:.5rem"><div class="note-mini-bar"><div class="note-mini-fill" id="np-th"></div></div><span class="note-mini-val" id="nv-th">—</span></div>
+      <div id="th-hint" style="font-size:.75rem;color:var(--muted);margin-top:.35rem">—</div>
+      <div style="font-size:.7rem;color:var(--muted);margin-top:.2rem">Note /10 = distance moyenne des 2 jambes ÷ taille de l'athlète. Le LSI (symétrie) sert au suivi, il n'entre pas dans le score.</div>
+    </div>
+
     <!-- Score preview -->
     <div class="card form-section" style="margin-top:1rem;margin-bottom:1rem">
       <div class="form-section-title">Score calculé automatiquement</div>
       <div style="display:flex;align-items:center;gap:1rem">
         <div style="font-size:2.5rem;font-weight:700;color:var(--accent)" id="score-preview">—</div>
-        <div style="font-size:.82rem;color:var(--muted)">/10 · Moyenne des 8 notes</div>
+        <div style="font-size:.82rem;color:var(--muted)">/10 · Moyenne des notes</div>
       </div>
       <div class="note-rows" style="margin-top:.75rem" id="score-detail"></div>
     </div>
@@ -635,6 +670,8 @@
 // ════════════════════════════════════════════════════════
 //  SCORING FORMULAS  (reverse-engineered from Excel)
 // ════════════════════════════════════════════════════════
+const TH_MIN = 2.5, TH_MAX = 4.0;
+const TH_FIELDS = ['g1','g2','g3','g','cg1','cg2','d1','d2','d3','d','cd1','cd2'];   // clés de session : th_<x> · champs du formulaire : f-th-<x>
 const F = {
   cmjH(h)    { if(!h||h<=20)return 0; if(h<=30)return(h-20)*.4; if(h<=40)return 4+(h-30)*.3; if(h<=50)return 7+(h-40)*.2; return Math.min(10,9+(h-50)*.2); },
   sjH(h)     { if(!h||h<=18)return 0; if(h<=28)return(h-18)*.4; if(h<=38)return 4+(h-28)*.3; return Math.min(10,7+(h-38)*.2); },
@@ -643,6 +680,8 @@ const F = {
   testAus(n) { if(!n||n<=600)return 0; if(n<=650)return(n-600)*.1; if(n<=700)return 5+(n-650)*.05; return Math.min(10,7.5+(n-700)*.0625); },
   tTest(t)   { if(!t)return 0; if(t<=9.5)return 10; if(t<=11.4)return Math.min(10,38.5-3.0*t); return Math.max(0,34.93-2.687*t); },
   vo2max(v)  { if(!v)return 0; return Math.max(0,Math.min(10,(v-45)*.5)); },
+  // Triple saut : note sur le rapport distance moyenne (G+D)/2 ÷ taille. Barème provisoire (0 à TH_MIN, 10 à TH_MAX) à calibrer sur la promo.
+  tripleHop(r){ if(!r) return null; return Math.max(0,Math.min(10,(r-TH_MIN)/(TH_MAX-TH_MIN)*10)); },
   score(n)   { const vals=Object.values(n).filter(v=>v!==null&&!isNaN(v)); return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0; }
 };
 
@@ -655,7 +694,8 @@ function calcNotes(s) {
     squat_pdc: F.squatPdc(s.squat_pdc),
     test_aus:  F.testAus(s.test_aus),
     t_test:    F.tTest(s.t_test),
-    vo2max:    F.vo2max(s.vo2max)
+    vo2max:    F.vo2max(s.vo2max),
+    th:        F.tripleHop(s.th_ratio)
   };
 }
 
@@ -698,17 +738,38 @@ function save() { localStorage.setItem(LS_KEY, JSON.stringify(appData)); }
 let appData = load();
 
 // Enrich sessions with computed notes/score
-function enrichSession(s) {
+// Triple saut : LSI (symétrie), contacts moyens, rapport distance/taille (la taille vient de la fiche athlète)
+function enrichTriple(s, a) {
+  const ok = v => v!=null && v>0;
+  const avg = (x,y) => { const v=[x,y].filter(ok); return v.length ? +(v.reduce((p,q)=>p+q,0)/v.length).toFixed(1) : null; };
+  const g = s.th_g, d = s.th_d, taille = a ? +a.taille : 0;
+  s.th_lsi   = ok(g)&&ok(d) ? +(Math.min(g,d)/Math.max(g,d)*100).toFixed(2) : null;
+  s.th_ctc_g = avg(s.th_cg1, s.th_cg2);
+  s.th_ctc_d = avg(s.th_cd1, s.th_cd2);
+  s.th_ratio = ok(g)&&ok(d)&&taille>0 ? +(((g+d)/2)/taille).toFixed(3) : null;
+  return s;
+}
+function enrichSession(s, a) {
+  enrichTriple(s, a);
   s.notes = calcNotes(s);
   s.score_global = +F.score(s.notes).toFixed(2);
   return s;
 }
-appData.athletes.forEach(a => a.sessions.forEach(s => enrichSession(s)));
+appData.athletes.forEach(a => a.sessions.forEach(s => enrichSession(s, a)));
 appData.matches = appData.matches || [];
 appData.matches.forEach(m => enrichMatch(m));
 
 function getAthlete(id) { return appData.athletes.find(a => a.id === id); }
-function lastSession(a) { return a.sessions.length ? [...a.sessions].sort((x,y)=>x.date<y.date?1:-1)[0] : null; }
+// Résultat le plus récent de CHAQUE test (même si les tests ont été faits à des dates différentes).
+// Objet calculé à la volée (non enregistré) : date = séance la plus récente, notes et score recalculés.
+const MERGE_KEYS = ['poids','cmj_h','cmj_pmax_kg','cmj_vmax','cmj_fmax_kg','sj_h','sj_pmax_kg','sj_vmax','sj_fmax_kg','squat','squat_pdc','test_aus','t_test','vift','vo2max', ...TH_FIELDS.map(x=>'th_'+x)];
+function lastSession(a) {
+  if (!a.sessions.length) return null;
+  const sorted = [...a.sessions].sort((x,y)=>x.date<y.date?1:-1);   // plus récente d'abord
+  const m = { id: sorted[0].id, date: sorted[0].date, dates: {} };
+  MERGE_KEYS.forEach(k => { const s = sorted.find(x => x[k]!=null && x[k]!==''); if (s) { m[k] = s[k]; m.dates[k] = s.date; } });
+  return enrichSession(m, a);
+}
 
 // ════════════════════════════════════════════════════════
 //  ROUTER
@@ -782,6 +843,8 @@ function renderDashboard() {
     { label:'CMJ Fmax moy.',  key:'cmj_fmax_kg',  unit:'N/kg',       dec:1 },
     { label:'SJ Vmax moy.',   key:'sj_vmax',      unit:'m/s',        dec:2 },
     { label:'SJ Fmax moy.',   key:'sj_fmax_kg',   unit:'N/kg',       dec:1 },
+    { label:'Triple saut moy.', key:'th_ratio',   unit:'× taille',   dec:2 },
+    { label:'LSI triple saut moy.', key:'th_lsi', unit:'%',          dec:1 },
     { label:'Squat/PDC moy.', key:'squat_pdc',    unit:'ratio',      dec:2 },
     { label:'Test Aus. moy.', key:'test_aus',      unit:'N',          dec:0 },
     { label:'T-Test moyen',   key:'t_test',        unit:'s',          dec:2 },
@@ -815,6 +878,8 @@ function renderDashboard() {
       <td>${fmtN(r.sj_h)}</td>
       <td>${fmtN(r.sj_vmax,2)}</td>
       <td>${fmtN(r.sj_fmax_kg)}</td>
+      <td>${fmtN(r.th_ratio,2)}</td>
+      <td>${fmtN(r.th_lsi,1)}</td>
       <td>${fmtN(r.squat_pdc,2)}</td>
       <td>${fmtN(r.t_test,2)}</td>
       <td>${fmtN(r.vo2max)}</td>
@@ -834,7 +899,7 @@ function sortDash(key) {
 // ════════════════════════════════════════════════════════
 const NOTE_LABELS = {
   cmj_h:'CMJ Hauteur', cmj_pmax:'CMJ Pmax', sj_h:'SJ Hauteur', sj_pmax:'SJ Pmax',
-  squat_pdc:'Force Squat', test_aus:'Test Aus.', t_test:'Agilité', vo2max:'VO2max'
+  squat_pdc:'Force Squat', test_aus:'Test Aus.', t_test:'Agilité', vo2max:'VO2max', th:'Triple saut'
 };
 
 function initEvolution() {
@@ -876,7 +941,7 @@ function renderEvolution() {
     </div>`;
 
   const sorted = [...a.sessions].sort((x,y)=>x.date<y.date?-1:1);
-  const last = sorted[sorted.length-1];
+  const last = lastSession(a);   // radar : résultat le plus récent de chaque test
 
   // ── Line chart
   const labels = sorted.map(s=>fmtDate(s.date));
@@ -1112,7 +1177,7 @@ function saveAthleteProfile() {
   if (id) {
     // Edit existing
     const a = getAthlete(+id);
-    if (a) Object.assign(a, profile);
+    if (a) { Object.assign(a, profile); a.sessions.forEach(s => enrichSession(s, a)); }
   } else {
     // New
     const newId = Math.max(0, ...appData.athletes.map(a=>a.id)) + 1;
@@ -1141,7 +1206,7 @@ function importData(event) {
       const d = JSON.parse(e.target.result);
       if (!d.athletes || !Array.isArray(d.athletes)) throw new Error('Format invalide');
       appData = d;
-      appData.athletes.forEach(a => a.sessions.forEach(s => enrichSession(s)));
+      appData.athletes.forEach(a => a.sessions.forEach(s => enrichSession(s, a)));
       appData.matches = appData.matches || [];
       appData.matches.forEach(m => enrichMatch(m));
       save();
@@ -1196,6 +1261,7 @@ function initForm(athleteId=null, sessionId=null) {
       document.getElementById('f-ttest').value = s.t_test||'';
       document.getElementById('f-vift').value = s.vift||'';
       document.getElementById('f-vo2max').value = s.vo2max||'';
+      TH_FIELDS.forEach(x => { document.getElementById('f-th-'+x).value = s['th_'+x]||''; });
       autoCalc();
       return;
     }
@@ -1205,7 +1271,7 @@ function initForm(athleteId=null, sessionId=null) {
   document.getElementById('form-title').textContent = 'Nouvelle séance';
   document.getElementById('form-session-id').value = '';
   document.getElementById('f-date').value = today;
-  ['poids','cmj-h','cmj-pmax','cmj-vmax','cmj-fmax','sj-h','sj-pmax','sj-vmax','sj-fmax','squat','squat-pdc','test-aus','ttest','vift','vo2max']
+  ['poids','cmj-h','cmj-pmax','cmj-vmax','cmj-fmax','sj-h','sj-pmax','sj-vmax','sj-fmax','squat','squat-pdc','test-aus','ttest','vift','vo2max', ...TH_FIELDS.map(x=>'th-'+x)]
     .forEach(k=>document.getElementById('f-'+k).value='');
   autoCalc();
 }
@@ -1223,11 +1289,16 @@ function autoCalc() {
     pdcField.value = '';
   }
 
+  const aSel = getAthlete(+document.getElementById('f-athlete').value);
+  const th = enrichTriple({ th_g: g('f-th-g'), th_d: g('f-th-d') }, aSel);
+  const hint = document.getElementById('th-hint');
+  if (hint) hint.textContent = th.th_ratio ? `Distance moyenne ÷ taille = ${th.th_ratio.toFixed(2)} (taille ${aSel.taille} cm) · LSI ${th.th_lsi.toFixed(1)} %`
+    : (th.th_lsi && aSel && !aSel.taille ? '⚠ Taille non renseignée : ajoute-la dans Gérer → Modifier pour obtenir la note' : (th.th_lsi ? `LSI ${th.th_lsi.toFixed(1)} %` : '—'));
   const notes = calcNotes({
     cmj_h: g('f-cmj-h'), cmj_pmax_kg: g('f-cmj-pmax'),
     sj_h: g('f-sj-h'), sj_pmax_kg: g('f-sj-pmax'),
     squat_pdc: g('f-squat-pdc'), test_aus: g('f-test-aus'),
-    t_test: g('f-ttest'), vo2max: g('f-vo2max')
+    t_test: g('f-ttest'), vo2max: g('f-vo2max'), th_ratio: th.th_ratio
   });
   const score = F.score(notes);
 
@@ -1236,7 +1307,7 @@ function autoCalc() {
     ['np-cmj-h','nv-cmj-h',notes.cmj_h], ['np-cmj-pmax','nv-cmj-pmax',notes.cmj_pmax],
     ['np-sj-h','nv-sj-h',notes.sj_h],   ['np-sj-pmax','nv-sj-pmax',notes.sj_pmax],
     ['np-squat-pdc','nv-squat-pdc',notes.squat_pdc], ['np-test-aus','nv-test-aus',notes.test_aus],
-    ['np-ttest','nv-ttest',notes.t_test], ['np-vo2max','nv-vo2max',notes.vo2max]
+    ['np-ttest','nv-ttest',notes.t_test], ['np-vo2max','nv-vo2max',notes.vo2max], ['np-th','nv-th',notes.th]
   ];
   pairs.forEach(([bar,val,v]) => {
     const filled = v !== null && !isNaN(v);
@@ -1262,6 +1333,13 @@ function autoCalc() {
   }).join('');
 }
 
+// Triple saut : la distance totale = somme des 3 sauts (modifiable ensuite)
+function thSum(side) {
+  const v = [1,2,3].map(i => parseFloat(document.getElementById(`f-th-${side}${i}`).value)).filter(x => !isNaN(x));
+  if (v.length) document.getElementById('f-th-'+side).value = +v.reduce((a,b)=>a+b,0).toFixed(1);
+  autoCalc();
+}
+
 function saveSession() {
   const aid = +document.getElementById('f-athlete').value;
   const date = document.getElementById('f-date').value;
@@ -1284,7 +1362,8 @@ function saveSession() {
     test_aus: g('f-test-aus'), t_test: g('f-ttest'),
     vift: g('f-vift'), vo2max: g('f-vo2max')
   };
-  enrichSession(sessionData);
+  TH_FIELDS.forEach(x => { sessionData['th_'+x] = g('f-th-'+x); });
+  enrichSession(sessionData, a);
 
   if (sid) {
     const idx = a.sessions.findIndex(s=>s.id===sid);
@@ -1629,6 +1708,8 @@ const CSV_COLS = [
   ['cmj_h',       n => n.includes('cmj') && (n.includes('hauteur') || n.endsWith('cm') || n==='cmj')],
   ['sj_pmax_kg',  n => n.includes('sj')  && n.includes('pmax') && n.includes('kg')],
   ['sj_h',        n => n.includes('sj')  && (n.includes('hauteur') || n.endsWith('cm') || n==='sj')],
+  ['th_g',        (n,g) => (g.includes('triple') && n.includes('distancetotale') && n.includes('gauche')) || (n.includes('triple') && n.includes('gauche'))],
+  ['th_d',        (n,g) => (g.includes('triple') && n.includes('distancetotale') && n.includes('droite')) || (n.includes('triple') && n.includes('droite'))],
   ['squat_pdc',   n => n.includes('pdc')],
   ['squat',       n => n.includes('squat') && !n.includes('jump')],
   ['test_aus',    n => n.includes('austral')],
@@ -1636,8 +1717,8 @@ const CSV_COLS = [
   ['vift',        n => n.includes('vift')],
   ['vo2max',      n => n.includes('vo2')]
 ];
-const CSV_TEST_KEYS = ['poids','cmj_h','cmj_pmax_kg','cmj_vmax','cmj_fmax_kg','sj_h','sj_pmax_kg','sj_vmax','sj_fmax_kg','squat','squat_pdc','test_aus','t_test','vift','vo2max'];
-const CSV_LABELS = { cmj_h:'CMJ hauteur', cmj_pmax_kg:'CMJ puissance (W/kg)', sj_h:'SJ hauteur', sj_pmax_kg:'SJ puissance (W/kg)', cmj_vmax:'CMJ vitesse max', cmj_fmax_kg:'CMJ force max relative', sj_vmax:'SJ vitesse max', sj_fmax_kg:'SJ force max relative', poids:'poids', squat:'squat', test_aus:'Test Australien', t_test:'T-Test', vift:'VIFT', vo2max:'VO2max', squat_pdc:'force relative', dob:'date de naissance', date:'date de séance', taille:'taille', poste:'poste' };
+const CSV_TEST_KEYS = ['poids','cmj_h','cmj_pmax_kg','cmj_vmax','cmj_fmax_kg','sj_h','sj_pmax_kg','sj_vmax','sj_fmax_kg','th_g','th_d','squat','squat_pdc','test_aus','t_test','vift','vo2max'];
+const CSV_LABELS = { cmj_h:'CMJ hauteur', cmj_pmax_kg:'CMJ puissance (W/kg)', sj_h:'SJ hauteur', sj_pmax_kg:'SJ puissance (W/kg)', cmj_vmax:'CMJ vitesse max', cmj_fmax_kg:'CMJ force max relative', sj_vmax:'SJ vitesse max', sj_fmax_kg:'SJ force max relative', poids:'poids', th_g:'triple saut gauche', th_d:'triple saut droit', squat:'squat', test_aus:'Test Australien', t_test:'T-Test', vift:'VIFT', vo2max:'VO2max', squat_pdc:'force relative', dob:'date de naissance', date:'date de séance', taille:'taille', poste:'poste' };
 
 // Associe chaque colonne à une variable de l'appli (une colonne = une variable, première trouvée)
 function csvMapColumns(headerRow, groupRow) {
@@ -1679,84 +1760,128 @@ function csvDate(v) {
 }
 const csvHasData = s => CSV_TEST_KEYS.some(k => s[k]!=null && s[k]!=='');
 
+// ── Fichier Kinvent « Test de triple saut » (un athlète, une séance, côtés Gauche / Droite) ──
+function parseTripleHop(text, fname) {
+  const lines = text.split(/\r?\n/);
+  const sd = (lines.find(l => l.startsWith('Session Date')) || '').split(',')[1];
+  const reps = []; let cur = null;
+  for (const l of lines) {
+    const m = l.match(/^Répétition:,(\d+),Côté : ,(Droite|Gauche)/);
+    if (m) { cur = { side: m[2]==='Droite' ? 'd' : 'g' }; reps.push(cur); continue; }
+    if (!cur) continue;
+    let k;
+    if ((k = l.match(/^Distance totale \(m\):,([\d.]+)/)))            cur.total = +k[1]*100;
+    else if ((k = l.match(/^Distance du saut (\d) \(m\):,([\d.]+)/))) cur['h'+k[1]] = +k[2]*100;
+    else if ((k = l.match(/^Temps de contact du saut (\d) \(ms\):,([\d.]+)/))) cur['c'+k[1]] = +k[2];
+  }
+  const vals = {};
+  ['g','d'].forEach(sd_ => {
+    const best = reps.filter(r => r.side===sd_ && r.total).sort((x,y) => y.total - x.total)[0];   // meilleure répétition
+    if (!best) return;
+    vals['th_'+sd_] = +best.total.toFixed(1);
+    [1,2,3].forEach(i => { if (best['h'+i]!=null) vals[`th_${sd_}${i}`] = +best['h'+i].toFixed(1); });
+    [1,2].forEach(i => { if (best['c'+i]!=null) vals[`th_c${sd_}${i}`] = Math.round(best['c'+i]); });
+  });
+  if (!vals.th_g && !vals.th_d) throw new Error('aucune distance de triple saut trouvée');
+  // Nom de l'athlète : dans le nom du fichier (…triple_saut_NOM_Prénom__date…)
+  const mm = String(fname||'').match(/triple_saut_(.+?)__/);
+  if (!mm) throw new Error('nom de l\'athlète introuvable dans le nom du fichier');
+  const parts = mm[1].split('_').filter(Boolean);
+  const pre = parts.length > 1 ? parts[parts.length-1] : '';
+  const fam = parts.length > 1 ? parts.slice(0,-1).join(' ') : parts[0];
+  return { fam, pre, date: csvDate(sd), vals };
+}
+
+// Recherche / création d'un athlète : nom complet, puis nom seul (anciens fichiers), puis fiche vide « prénom seul »
+function csvFindAthlete(fam, pre, touched, stats) {
+  const full = pre ? `${fam.toUpperCase()} ${pre}` : fam;
+  const hasTests = x => x.sessions.some(s => csvHasData(s));
+  let a = appData.athletes.find(x => csvNorm(x.nom) === csvNorm(full));
+  if (!a && pre) { const c = appData.athletes.filter(x => csvNorm(x.nom) === csvNorm(fam)); if (c.length===1) { a = c[0]; a.nom = full; } }
+  if (!a && pre) { const c = appData.athletes.filter(x => csvNorm(x.nom) === csvNorm(pre) && !hasTests(x) && !touched.has(x.id)); if (c.length===1) { a = c[0]; a.nom = full; } }
+  if (!a) { a = { id: Math.max(0, ...appData.athletes.map(x=>+x.id||0)) + 1, nom: full, sessions: [] }; appData.athletes.push(a); stats.nNew++; }
+  touched.add(a.id);
+  a.sessions = a.sessions.filter(s => csvHasData(s));   // supprime les séances vides
+  return a;
+}
+
+function csvAddSession(a, date, vals, stats) {
+  let s = a.sessions.find(x => x.date === date);
+  if (s) { Object.assign(s, vals); stats.nSessUpd++; }
+  else { s = Object.assign({ id: uid(), date }, vals); a.sessions.push(s); stats.nSessNew++; }
+  if (s.squat && s.poids) s.squat_pdc = +(s.squat / s.poids).toFixed(2);
+  enrichSession(s, a);
+}
+
+// Traite un fichier (export Kinvent multiple, CSV simple, ou fichier triple saut)
+function csvProcess(text, fname, stats, recogs, touched) {
+  const defDate = document.getElementById('csv-date').value || new Date().toISOString().slice(0,10);
+
+  if (/Côté\s*:/.test(text) && /Distance totale \(m\)/.test(text)) {
+    const t = parseTripleHop(text, fname);
+    const a = csvFindAthlete(t.fam, t.pre, touched, stats);
+    csvAddSession(a, t.date || defDate, t.vals, stats);
+    recogs.add('triple saut (distances, contacts)');
+    return;
+  }
+
+  const rows = csvParse(text);
+  if (rows.length < 2) throw new Error('fichier vide ou sans ligne de données');
+  // Ligne d'en-têtes = celle qui contient le plus de colonnes reconnues (parmi les 15 premières lignes)
+  let hi = -1, best = 0;
+  rows.slice(0,15).forEach((r,i) => { const sc = Object.keys(csvMapColumns(r, i>0?rows[i-1]:null)).length; if (sc > best) { best = sc; hi = i; } });
+  if (hi < 0) throw new Error('aucune colonne reconnue (athlète, date, tests…)');
+  const map = csvMapColumns(rows[hi], hi>0 ? rows[hi-1] : null);
+  if (!('nom' in map || 'nomfam' in map)) throw new Error('colonne « Athlète » / « Nom » introuvable');
+  if (!CSV_TEST_KEYS.some(k => (k==='poids' ? ('poids' in map || 'poids_n' in map) : k in map))) throw new Error('aucune colonne de test reconnue (CMJ, SJ, squat, VIFT…)');
+
+  const get = (r,k) => (k in map) ? r[map[k]] : null;
+  const hasFam = 'nomfam' in map;   // export Kinvent : « Nom » = prénom, « Nom de famille » = nom
+  rows.slice(hi+1).forEach(r => {
+    let fam = String(get(r, hasFam?'nomfam':'nom')??'').trim();
+    let pre = String((hasFam ? get(r,'nom') : get(r,'prenom'))??'').trim();
+    if (!fam && !pre) { stats.nSkip++; return; }
+    if (!fam) { fam = pre; pre = ''; }
+    const a = csvFindAthlete(fam, pre, touched, stats);
+
+    const dob = csvDate(get(r,'dob')); if (dob && !a.dob) a.dob = dob;
+    let t = csvNum(get(r,'taille')); if (t!=null) { if (t<3) t=Math.round(t*100); if(!a.taille) a.taille = t; }
+    const poste = String(get(r,'poste')??'').trim(); if (poste && !a.poste) a.poste = poste;
+
+    const vals = {};
+    CSV_TEST_KEYS.forEach(k => { const v = csvNum(get(r,k)); if (v!=null) vals[k]=v; });
+    if (vals.poids==null) { const pn = csvNum(get(r,'poids_n')); if (pn!=null) vals.poids = +(pn/9.81).toFixed(1); }
+    ['cmj_h','cmj_pmax_kg','cmj_fmax_kg','sj_h','sj_pmax_kg','sj_fmax_kg'].forEach(k => { if (vals[k]!=null) vals[k] = +vals[k].toFixed(2); });
+    ['cmj_vmax','sj_vmax'].forEach(k => { if (vals[k]!=null) vals[k] = +vals[k].toFixed(3); });
+    if (!csvHasData(vals)) { stats.nSkip++; return; }
+    csvAddSession(a, csvDate(get(r,'date')) || defDate, vals, stats);
+  });
+  Object.keys(map).forEach(k => { if (CSV_LABELS[k]) recogs.add(CSV_LABELS[k]); });
+}
+
+// Import d'un ou plusieurs fichiers à la fois
 function importCSV(event) {
-  const file = event.target.files[0]; if (!file) return;
+  const files = [...event.target.files]; event.target.value = '';
+  if (!files.length) return;
   const fb = document.getElementById('csv-feedback');
-  const show = (msg, ok) => { fb.style.display='block'; fb.style.color = ok ? 'var(--green)' : 'var(--red)'; fb.innerHTML = msg; };
-  const reader = new FileReader();
-  reader.onload = e => {
-    try {
-      const rows = csvParse(e.target.result);
-      if (rows.length < 2) throw new Error('fichier vide ou sans ligne de données');
-      // Ligne d'en-têtes = celle qui contient le plus de colonnes reconnues (parmi les 15 premières lignes)
-      let hi = -1, best = 0;
-      rows.slice(0,15).forEach((r,i) => { const sc = Object.keys(csvMapColumns(r, i>0?rows[i-1]:null)).length; if (sc > best) { best = sc; hi = i; } });
-      if (hi < 0) throw new Error('aucune colonne reconnue (athlète, date, tests…)');
-      const map = csvMapColumns(rows[hi], hi>0 ? rows[hi-1] : null);
-      if (!('nom' in map || 'nomfam' in map)) throw new Error('colonne « Athlète » / « Nom » introuvable');
-      if (!CSV_TEST_KEYS.some(k => (k==='poids' ? ('poids' in map || 'poids_n' in map) : k in map))) throw new Error('aucune colonne de test reconnue (CMJ, SJ, squat, VIFT…) — rien n\'a été importé');
-
-      const defDate = document.getElementById('csv-date').value || new Date().toISOString().slice(0,10);
-      const get = (r,k) => (k in map) ? r[map[k]] : null;
-      const hasFam = 'nomfam' in map;   // export Kinvent : « Nom » = prénom, « Nom de famille » = nom
-      const hasTests = a => a.sessions.some(s => csvHasData(s));
-
-      let nNew=0, nSessNew=0, nSessUpd=0, nSkip=0;
-      let nextId = Math.max(0, ...appData.athletes.map(a=>+a.id||0)) + 1;
-      const touched = new Set();
-
-      rows.slice(hi+1).forEach(r => {
-        let fam = String(get(r, hasFam?'nomfam':'nom')??'').trim();
-        let pre = String(hasFam ? get(r,'nom') : get(r,'prenom')).trim();
-        if (pre==='null') pre='';
-        if (!fam && !pre) { nSkip++; return; }
-        if (!fam) { fam = pre; pre = ''; }
-        const full = pre ? `${fam.toUpperCase()} ${pre}` : fam;
-
-        // Recherche de l'athlète : nom complet, puis nom seul (anciens fichiers), puis fiche vide créée par un import raté (prénom seul)
-        let a = appData.athletes.find(x => csvNorm(x.nom) === csvNorm(full));
-        if (!a && pre) {
-          const byFam = appData.athletes.filter(x => csvNorm(x.nom) === csvNorm(fam));
-          if (byFam.length === 1) { a = byFam[0]; a.nom = full; }
-        }
-        if (!a && pre) {
-          const byPre = appData.athletes.filter(x => csvNorm(x.nom) === csvNorm(pre) && !hasTests(x) && !touched.has(x.id));
-          if (byPre.length === 1) { a = byPre[0]; a.nom = full; }
-        }
-        if (!a) { a = { id: nextId++, nom: full, sessions: [] }; appData.athletes.push(a); nNew++; }
-        touched.add(a.id);
-        // Séances vides (sans aucun résultat) : supprimées pour ne pas fausser « dernière séance »
-        a.sessions = a.sessions.filter(s => csvHasData(s));
-
-        const dob = csvDate(get(r,'dob')); if (dob && !a.dob) a.dob = dob;
-        let t = csvNum(get(r,'taille')); if (t!=null) { if (t<3) t=Math.round(t*100); if(!a.taille) a.taille = t; }
-        const poste = String(get(r,'poste')??'').trim(); if (poste && !a.poste) a.poste = poste;
-
-        const date = csvDate(get(r,'date')) || defDate;
-        const vals = {};
-        CSV_TEST_KEYS.forEach(k => { const v = csvNum(get(r,k)); if (v!=null) vals[k]=v; });
-        if (vals.poids==null) { const pn = csvNum(get(r,'poids_n')); if (pn!=null) vals.poids = +(pn/9.81).toFixed(1); }
-        ['cmj_h','cmj_pmax_kg','cmj_fmax_kg','sj_h','sj_pmax_kg','sj_fmax_kg'].forEach(k => { if (vals[k]!=null) vals[k] = +vals[k].toFixed(2); });
-        ['cmj_vmax','sj_vmax'].forEach(k => { if (vals[k]!=null) vals[k] = +vals[k].toFixed(3); });
-        if (!csvHasData(vals)) { nSkip++; return; }
-        let s = a.sessions.find(x => x.date === date);
-        if (s) { Object.assign(s, vals); nSessUpd++; }
-        else { s = Object.assign({ id: uid(), date }, vals); a.sessions.push(s); nSessNew++; }
-        if (s.squat && s.poids) s.squat_pdc = +(s.squat / s.poids).toFixed(2);
-        enrichSession(s);
-      });
-      save(); renderManage();
-      const recog = Object.keys(map).map(k => CSV_LABELS[k]).filter(Boolean).join(', ');
-      show(`✓ ${nNew} athlète(s) créé(s) · ${nSessNew} séance(s) créée(s) · ${nSessUpd} mise(s) à jour${nSkip?` · ${nSkip} ligne(s) ignorée(s)`:''}<br><span style="color:var(--muted)">Reconnu : ${recog}</span>`, true);
-    } catch(err) { show('✗ Erreur : ' + err.message, false); }
-    event.target.value = '';
-  };
-  reader.readAsText(file, 'UTF-8');
+  const read = f => new Promise((res,rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('lecture impossible')); r.readAsText(f, 'UTF-8'); });
+  (async () => {
+    const stats = { nNew:0, nSessNew:0, nSessUpd:0, nSkip:0 }, recogs = new Set(), errs = [], touched = new Set();
+    for (const f of files) {
+      try { csvProcess(await read(f), f.name, stats, recogs, touched); }
+      catch (err) { errs.push(`${f.name} : ${err.message}`); }
+    }
+    if (stats.nNew || stats.nSessNew || stats.nSessUpd) { save(); renderManage(); }
+    const ok = stats.nNew || stats.nSessNew || stats.nSessUpd;
+    fb.style.display = 'block'; fb.style.color = ok && !errs.length ? 'var(--green)' : (ok ? 'var(--orange)' : 'var(--red)');
+    fb.innerHTML = (ok ? `✓ ${stats.nNew} athlète(s) créé(s) · ${stats.nSessNew} séance(s) créée(s) · ${stats.nSessUpd} mise(s) à jour${stats.nSkip?` · ${stats.nSkip} ligne(s) ignorée(s)`:''}<br><span style="color:var(--muted)">Reconnu : ${[...recogs].join(', ')}</span>` : '')
+      + errs.map(e => `<br>✗ ${e}`).join('');
+  })();
 }
 
 function downloadCsvTemplate() {
-  const csv = 'Athlète;Date de naissance;Date de la séance;Poids (kg);Taille (cm);Poste;CMJ Hauteur (cm);CMJ Pmax (W/kg);CMJ Vmax (m/s);CMJ Fmax (N/kg);SJ Hauteur (cm);SJ Pmax (W/kg);SJ Vmax (m/s);SJ Fmax (N/kg);Squat (kg);Test Australien (N);T-Test (s);VIFT (km/h);VO2max (ml/kg/min)\n'
-            + 'DUPONT;12/02/2002;17/04/2026;77,4;185;Meneur;54,7;66,8;3,36;25,4;42,1;58,7;2,45;19,5;130;730;12,98;16,19;45\n';
+  const csv = 'Athlète;Date de naissance;Date de la séance;Poids (kg);Taille (cm);Poste;CMJ Hauteur (cm);CMJ Pmax (W/kg);CMJ Vmax (m/s);CMJ Fmax (N/kg);SJ Hauteur (cm);SJ Pmax (W/kg);SJ Vmax (m/s);SJ Fmax (N/kg);Squat (kg);Test Australien (N);T-Test (s);VIFT (km/h);VO2max (ml/kg/min);Triple saut Gauche (cm);Triple saut Droite (cm)\n'
+            + 'DUPONT;12/02/2002;17/04/2026;77,4;185;Meneur;54,7;66,8;3,36;25,4;42,1;58,7;2,45;19,5;130;730;12,98;16,19;45;562;647\n';
   const url = URL.createObjectURL(new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8'}));
   const a = document.createElement('a'); a.href = url; a.download = 'modele-import-tests.csv'; a.click(); URL.revokeObjectURL(url);
 }
@@ -1775,6 +1900,10 @@ const TEST_CATEGORIES = [
     { key:'cmj_fmax_kg', label:'CMJ — Force max rel.',unit:'N/kg',     noteKey:null,       dec:1 },
     { key:'sj_vmax',     label:'SJ — Vitesse max',    unit:'m/s',      noteKey:null,       dec:2 },
     { key:'sj_fmax_kg',  label:'SJ — Force max rel.', unit:'N/kg',     noteKey:null,       dec:1 },
+    { key:'th_g',        label:'Triple saut — Gauche',unit:'cm',       noteKey:null,       dec:0 },
+    { key:'th_d',        label:'Triple saut — Droite',unit:'cm',       noteKey:null,       dec:0 },
+    { key:'th_ratio',    label:'Triple saut — Dist. ÷ taille', unit:'×', noteKey:'th',     dec:2 },
+    { key:'th_lsi',      label:'Triple saut — LSI',   unit:'%',        noteKey:null,       dec:1 },
   ]},
   { label:'Test de force', color:[80,30,10], tests:[
     { key:'squat_pdc',   label:'Force Squat / PDC',   unit:'',         noteKey:'squat_pdc',dec:2 },
@@ -1917,7 +2046,7 @@ async function generatePDF() {
     doc.setFontSize(12); doc.setFont('helvetica','bold'); doc.setTextColor(255,255,255);
     doc.text(a.nom, M, 35);
     doc.setFontSize(7.5); doc.setFont('helvetica','normal');
-    doc.text(`Séance : ${lastDate}  ·  Édité le : ${today}`, W-M, 35, {align:'right'});
+    doc.text(`Dernière séance : ${lastDate}  ·  Édité le : ${today}`, W-M, 35, {align:'right'});
 
     let y = 44;
 
@@ -1934,7 +2063,7 @@ async function generatePDF() {
     // ── Test tables ──
     const cW = [68, 28, 22, 32, 22]; // col widths
     const cX = [M]; cW.forEach((w,i) => { if(i<cW.length-1) cX.push(cX[i]+w); });
-    const rowH = 6;
+    const rowH = 5.5;
 
     for (const cat of TEST_CATEGORIES) {
       // Category header
@@ -1983,7 +2112,7 @@ async function generatePDF() {
 
     // ── Radar chart ──
     const radarImg = await generateRadarImage(a, noteKeys, rLabels);
-    const rSize = 72;
+    const rSize = 62;
     const rX = (W-rSize)/2;
     doc.setFontSize(8.5); doc.setFont('helvetica','bold'); doc.setTextColor(23,32,80);
     doc.text('Profil Radar — Notes /10', W/2, y+4, {align:'center'});

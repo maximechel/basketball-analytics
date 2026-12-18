@@ -4,13 +4,14 @@ Application web de suivi physique et de statistiques de jeu pour le basketball �
 
 ## Fonctionnalités
 
-- **Tableau de bord** — vue d'ensemble de tous les athlètes (moyennes par test) avec tri par colonne
+- **Tableau de bord** — vue d'ensemble de tous les athlètes (moyennes par test) avec tri par colonne. Pour chaque test, c'est le résultat le plus récent qui est affiché, même si les tests ont été faits à des dates différentes (idem pour le radar, le classement et le PDF)
 - **Évolution** — courbes d'évolution par indicateur physique, profil de l'athlète (âge, taille, poids, poste, infos médicales), radar de notes /10 avec moyenne d'équipe en superposition, comparaison entre deux séances
 - **Équipe** — évolution du score global de chaque athlète, classement, moyennes d'équipe
 - **Matchs** — saisie des statistiques de jeu par joueur et par match (minutes, tirs à 2/3 pts, lancers francs, rebonds offensifs/défensifs, passes décisives, interceptions, contres, balles perdues), avec calcul automatique :
   - **Points** et **Eval** (efficacité — Pts + Reb + Passes + Interceptions + Contres − tirs à 2/3 pts ratés − balles perdues) par joueur et par match
   - Onglet **Évolution joueur** : courbe sur la saison + moyennes par match (points, Eval, rebonds, passes, interceptions, contres, balles perdues, minutes)
   - Onglet **Équipe** : totaux par match (points, Eval, rendement offensif = points / possessions) et ratios de rebonds offensif/défensif (si les stats de l'équipe adverse sont renseignées), plus les moyennes sur la saison
+- **Triple saut unilatéral** — distances par jambe (3 sauts + total), temps de contact, LSI (symétrie) calculé automatiquement ; note /10 sur le rapport distance moyenne ÷ taille de l'athlète (barème provisoire, constantes `TH_MIN` / `TH_MAX` dans le code) ; LSI en suivi longitudinal uniquement. Import direct des fichiers CSV Kinvent « Test de triple saut » (plusieurs fichiers à la fois)
 - **Promotions** — menu en haut pour changer de promotion (2025-2026 à 2029), chacune avec ses propres données
 - **Import CSV** (dans Gérer) — import des résultats de tests dans la promotion affichée (athlètes créés ou complétés, modèle CSV téléchargeable), modifiable ensuite à la main. Les exports Kinvent sont reconnus automatiquement : hauteur de saut, puissance max (W/kg), vitesse max (m/s) et force max relative (N/kg) pour le CMJ et le SJ, poids, dates
 - **Gérer** — fiches athlètes (date de naissance, taille, poids, poste, informations médicales), export/import JSON pour sauvegarde
