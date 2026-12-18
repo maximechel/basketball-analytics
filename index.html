@@ -248,7 +248,11 @@
           <th onclick="sortDash('poids')">Poids (kg)</th>
           <th onclick="sortDash('cmj_h')">CMJ (cm)</th>
           <th onclick="sortDash('cmj_pmax_kg')">CMJ Pmax (W/kg)</th>
+          <th onclick="sortDash('cmj_vmax')">CMJ Vmax (m/s)</th>
+          <th onclick="sortDash('cmj_fmax_kg')">CMJ Fmax (N/kg)</th>
           <th onclick="sortDash('sj_h')">SJ (cm)</th>
+          <th onclick="sortDash('sj_vmax')">SJ Vmax (m/s)</th>
+          <th onclick="sortDash('sj_fmax_kg')">SJ Fmax (N/kg)</th>
           <th onclick="sortDash('squat_pdc')">Squat/PDC</th>
           <th onclick="sortDash('t_test')">T-Test (s)</th>
           <th onclick="sortDash('vo2max')">VO2max</th>
@@ -270,6 +274,10 @@
         <option value="cmj_pmax_kg">CMJ Puissance (W/kg)</option>
         <option value="sj_h">SJ Hauteur (cm)</option>
         <option value="sj_pmax_kg">SJ Puissance (W/kg)</option>
+        <option value="cmj_vmax">CMJ Vitesse max (m/s)</option>
+        <option value="cmj_fmax_kg">CMJ Force max relative (N/kg)</option>
+        <option value="sj_vmax">SJ Vitesse max (m/s)</option>
+        <option value="sj_fmax_kg">SJ Force max relative (N/kg)</option>
         <option value="squat">Squat 1RM (kg)</option>
         <option value="squat_pdc">Squat / Poids corps</option>
         <option value="test_aus">Test Australien (N)</option>
@@ -520,6 +528,8 @@
           <input type="number" id="f-sj-pmax" step="0.1" oninput="autoCalc()">
           <div class="note-preview"><div class="note-mini-bar"><div class="note-mini-fill" id="np-sj-pmax"></div></div><span class="note-mini-val" id="nv-sj-pmax">—</span></div>
         </div>
+        <div class="field"><label>Vitesse max (m/s)</label><input type="number" id="f-sj-vmax" step="0.001"></div>
+        <div class="field"><label>Force max relative (N/kg)</label><input type="number" id="f-sj-fmax" step="0.1"></div>
         <div style="font-size:.72rem;color:var(--muted);margin:0.6rem 0 .5rem;font-weight:600;border-top:1px solid var(--border);padding-top:.6rem">CMJ — Contre-mouvement</div>
         <div class="field">
           <label>Hauteur (cm)</label>
@@ -531,6 +541,8 @@
           <input type="number" id="f-cmj-pmax" step="0.1" oninput="autoCalc()">
           <div class="note-preview"><div class="note-mini-bar"><div class="note-mini-fill" id="np-cmj-pmax"></div></div><span class="note-mini-val" id="nv-cmj-pmax">—</span></div>
         </div>
+        <div class="field"><label>Vitesse max (m/s)</label><input type="number" id="f-cmj-vmax" step="0.001"></div>
+        <div class="field"><label>Force max relative (N/kg)</label><input type="number" id="f-cmj-fmax" step="0.1"></div>
       </div>
 
       <!-- Test énergétique -->
@@ -766,6 +778,10 @@ function renderDashboard() {
     { label:'CMJ Pmax moy.',  key:'cmj_pmax_kg',  unit:'W/kg',       dec:1 },
     { label:'SJ moyen',       key:'sj_h',         unit:'cm',         dec:1 },
     { label:'SJ Pmax moy.',   key:'sj_pmax_kg',   unit:'W/kg',       dec:1 },
+    { label:'CMJ Vmax moy.',  key:'cmj_vmax',     unit:'m/s',        dec:2 },
+    { label:'CMJ Fmax moy.',  key:'cmj_fmax_kg',  unit:'N/kg',       dec:1 },
+    { label:'SJ Vmax moy.',   key:'sj_vmax',      unit:'m/s',        dec:2 },
+    { label:'SJ Fmax moy.',   key:'sj_fmax_kg',   unit:'N/kg',       dec:1 },
     { label:'Squat/PDC moy.', key:'squat_pdc',    unit:'ratio',      dec:2 },
     { label:'Test Aus. moy.', key:'test_aus',      unit:'N',          dec:0 },
     { label:'T-Test moyen',   key:'t_test',        unit:'s',          dec:2 },
@@ -794,7 +810,11 @@ function renderDashboard() {
       <td>${fmtN(r.poids,1)}</td>
       <td>${fmtN(r.cmj_h)}</td>
       <td>${fmtN(r.cmj_pmax_kg)}</td>
+      <td>${fmtN(r.cmj_vmax,2)}</td>
+      <td>${fmtN(r.cmj_fmax_kg)}</td>
       <td>${fmtN(r.sj_h)}</td>
+      <td>${fmtN(r.sj_vmax,2)}</td>
+      <td>${fmtN(r.sj_fmax_kg)}</td>
       <td>${fmtN(r.squat_pdc,2)}</td>
       <td>${fmtN(r.t_test,2)}</td>
       <td>${fmtN(r.vo2max)}</td>
@@ -1166,6 +1186,10 @@ function initForm(athleteId=null, sessionId=null) {
       document.getElementById('f-cmj-pmax').value = s.cmj_pmax_kg||'';
       document.getElementById('f-sj-h').value = s.sj_h||'';
       document.getElementById('f-sj-pmax').value = s.sj_pmax_kg||'';
+      document.getElementById('f-sj-vmax').value = s.sj_vmax||'';
+      document.getElementById('f-sj-fmax').value = s.sj_fmax_kg||'';
+      document.getElementById('f-cmj-vmax').value = s.cmj_vmax||'';
+      document.getElementById('f-cmj-fmax').value = s.cmj_fmax_kg||'';
       document.getElementById('f-squat').value = s.squat||'';
       document.getElementById('f-squat-pdc').value = s.squat_pdc||'';
       document.getElementById('f-test-aus').value = s.test_aus||'';
@@ -1181,7 +1205,7 @@ function initForm(athleteId=null, sessionId=null) {
   document.getElementById('form-title').textContent = 'Nouvelle séance';
   document.getElementById('form-session-id').value = '';
   document.getElementById('f-date').value = today;
-  ['poids','cmj-h','cmj-pmax','sj-h','sj-pmax','squat','squat-pdc','test-aus','ttest','vift','vo2max']
+  ['poids','cmj-h','cmj-pmax','cmj-vmax','cmj-fmax','sj-h','sj-pmax','sj-vmax','sj-fmax','squat','squat-pdc','test-aus','ttest','vift','vo2max']
     .forEach(k=>document.getElementById('f-'+k).value='');
   autoCalc();
 }
@@ -1254,6 +1278,8 @@ function saveSession() {
     poids: g('f-poids'),
     cmj_h: g('f-cmj-h'), cmj_pmax_kg: g('f-cmj-pmax'),
     sj_h: g('f-sj-h'), sj_pmax_kg: g('f-sj-pmax'),
+    cmj_vmax: g('f-cmj-vmax'), cmj_fmax_kg: g('f-cmj-fmax'),
+    sj_vmax: g('f-sj-vmax'), sj_fmax_kg: g('f-sj-fmax'),
     squat: g('f-squat'), squat_pdc: g('f-squat-pdc'),
     test_aus: g('f-test-aus'), t_test: g('f-ttest'),
     vift: g('f-vift'), vo2max: g('f-vo2max')
@@ -1573,31 +1599,64 @@ function closeModal() { document.getElementById('modal').style.display='none'; }
 // ════════════════════════════════════════════════════════
 const csvNorm = s => String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 
-// Reconnaissance des colonnes (ordre = priorité)
+// Reconnaissance des colonnes. Chaque règle reçoit n = en-tête normalisé, g = groupe normalisé (ligne au-dessus, ex. « CMJ », « SJ »)
+const notSide = n => !n.includes('gauche') && !n.includes('droite');
 const CSV_COLS = [
   ['prenom',      n => n.includes('prenom')],
+  ['nomfam',      n => ['nomdefamille','nomfamille','lastname','surname'].includes(n)],
   ['dob',         n => n.includes('naissance') || n==='dob'],
-  ['date',        n => n.includes('date')],
+  ['date',        (n,g) => n.includes('date') && !n.startsWith('export')],
   ['nom',         n => ['athlete','athletes','nom','nomathlete','joueur','joueurs','name'].includes(n)],
-  ['poids',       n => n.startsWith('poids')],
+  ['poids_n',     n => n==='poidsducorpsn' || n==='poidscorporeln'],
+  ['poids',       n => n.startsWith('poids') && !n.endsWith('n') || n==='poidskg'],
   ['taille',      n => n.startsWith('taille')],
   ['poste',       n => n==='poste'],
+  // — Exports Kinvent : groupe (CMJ / SJ) + libellé —
+  ['cmj_h',       (n,g) => g.includes('cmj') && n.includes('hauteurdesaut') && n.includes('vitesse')],
+  ['cmj_pmax_kg', (n,g) => g.includes('cmj') && n.includes('puissancemaximale') && n.includes('relative') && notSide(n)],
+  ['cmj_vmax',    (n,g) => g.includes('cmj') && n.startsWith('vitessemaximale')],
+  ['cmj_fmax_kg', (n,g) => g.includes('cmj') && n.startsWith('forcemaximalerelative') && notSide(n)],
+  ['sj_h',        (n,g) => g.includes('sj') && !g.includes('cmj') && n.includes('hauteurdesaut') && n.includes('vitesse')],
+  ['sj_vmax',     (n,g) => g.includes('sj') && !g.includes('cmj') && n.startsWith('vitessemaximale')],
+  ['sj_fmax_kg',  (n,g) => g.includes('sj') && !g.includes('cmj') && n.startsWith('forcemaximalerelative') && notSide(n)],
+  ['sj_pmax_kg',  (n,g) => g.includes('sj') && !g.includes('cmj') && n.includes('puissancemaximale') && n.includes('relative') && notSide(n)],
+  // — CSV simples : « CMJ Hauteur (cm) », « SJ Pmax (W/kg) »… —
+  ['cmj_vmax',    n => n.includes('cmj') && (n.includes('vmax') || n.includes('vitessemax'))],
+  ['cmj_fmax_kg', n => n.includes('cmj') && n.includes('fmax') && n.includes('kg')],
+  ['sj_vmax',     n => n.includes('sj')  && (n.includes('vmax') || n.includes('vitessemax'))],
+  ['sj_fmax_kg',  n => n.includes('sj')  && n.includes('fmax') && n.includes('kg')],
   ['cmj_pmax_kg', n => n.includes('cmj') && n.includes('pmax') && n.includes('kg')],
   ['cmj_h',       n => n.includes('cmj') && (n.includes('hauteur') || n.endsWith('cm') || n==='cmj')],
   ['sj_pmax_kg',  n => n.includes('sj')  && n.includes('pmax') && n.includes('kg')],
   ['sj_h',        n => n.includes('sj')  && (n.includes('hauteur') || n.endsWith('cm') || n==='sj')],
   ['squat_pdc',   n => n.includes('pdc')],
-  ['squat',       n => n.includes('squat')],
+  ['squat',       n => n.includes('squat') && !n.includes('jump')],
   ['test_aus',    n => n.includes('austral')],
   ['t_test',      n => n.includes('ttest')],
   ['vift',        n => n.includes('vift')],
   ['vo2max',      n => n.includes('vo2')]
 ];
+const CSV_TEST_KEYS = ['poids','cmj_h','cmj_pmax_kg','cmj_vmax','cmj_fmax_kg','sj_h','sj_pmax_kg','sj_vmax','sj_fmax_kg','squat','squat_pdc','test_aus','t_test','vift','vo2max'];
+const CSV_LABELS = { cmj_h:'CMJ hauteur', cmj_pmax_kg:'CMJ puissance (W/kg)', sj_h:'SJ hauteur', sj_pmax_kg:'SJ puissance (W/kg)', cmj_vmax:'CMJ vitesse max', cmj_fmax_kg:'CMJ force max relative', sj_vmax:'SJ vitesse max', sj_fmax_kg:'SJ force max relative', poids:'poids', squat:'squat', test_aus:'Test Australien', t_test:'T-Test', vift:'VIFT', vo2max:'VO2max', squat_pdc:'force relative', dob:'date de naissance', date:'date de séance', taille:'taille', poste:'poste' };
+
+// Associe chaque colonne à une variable de l'appli (une colonne = une variable, première trouvée)
+function csvMapColumns(headerRow, groupRow) {
+  const map = {}; const used = new Set(); let g = '';
+  headerRow.forEach((h,i) => {
+    const gg = groupRow && groupRow[i] && String(groupRow[i]).trim() ? csvNorm(groupRow[i]) : (groupRow ? g : '');
+    if (groupRow && groupRow[i] && String(groupRow[i]).trim()) g = gg;
+    const n = csvNorm(h);
+    for (const [k,f] of CSV_COLS) { if (!(k in map) && !used.has(i) && f(n, gg)) { map[k]=i; used.add(i); break; } }
+  });
+  return map;
+}
 
 function csvParse(text) {
-  text = text.replace(/^﻿/,'');
-  const first = text.split(/\r?\n/).find(l=>l.trim()) || '';
-  const delim = [';','\t',','].map(d=>[d, first.split(d).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  text = text.replace(/^\uFEFF/,'');
+  const lines = text.split(/\r?\n/).filter(l=>l.trim()).slice(0,10);
+  const sample = lines.reduce((a,b)=>b.length>a.length?b:a, '');
+  const countOut = d => { let q=false,c=0; for (const ch of sample) { if (ch==='"') q=!q; else if (ch===d && !q) c++; } return c; };
+  const delim = [';','\t',','].map(d=>[d,countOut(d)]).sort((a,b)=>b[1]-a[1])[0][0];
   const rows = []; let row = [], cell = '', q = false;
   for (let i=0;i<text.length;i++) {
     const c = text[i];
@@ -1610,7 +1669,7 @@ function csvParse(text) {
   row.push(cell); if (row.some(x=>x.trim()!=='')) rows.push(row);
   return rows;
 }
-const csvNum = v => { if (v==null) return null; const s=String(v).trim().replace(/\s/g,'').replace(',','.').replace(/[^0-9.\-]/g,''); if(s==='') return null; const n=parseFloat(s); return isNaN(n)?null:n; };
+const csvNum = v => { if (v==null) return null; const s=String(v).trim().replace(/\s/g,'').replace(',','.').replace(/[^0-9.\-]/g,''); if(s===''||s==='-') return null; const n=parseFloat(s); return isNaN(n)?null:n; };
 function csvDate(v) {
   const s = String(v??'').trim(); if (!s) return null;
   let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
@@ -1618,6 +1677,7 @@ function csvDate(v) {
   if (m) { const y = m[3].length===2 ? '20'+m[3] : m[3]; return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`; }
   return null;
 }
+const csvHasData = s => CSV_TEST_KEYS.some(k => s[k]!=null && s[k]!=='');
 
 function importCSV(event) {
   const file = event.target.files[0]; if (!file) return;
@@ -1628,42 +1688,66 @@ function importCSV(event) {
     try {
       const rows = csvParse(e.target.result);
       if (rows.length < 2) throw new Error('fichier vide ou sans ligne de données');
-      // Trouve la ligne d'en-tête (celle qui contient une colonne nom)
-      let hi = rows.findIndex(r => r.some(h => CSV_COLS.find(([k,f])=>k==='nom' && f(csvNorm(h)))));
-      if (hi < 0) throw new Error('colonne « Athlète » / « Nom » introuvable');
-      const map = {}; const used = new Set();
-      rows[hi].forEach((h,i) => { const n = csvNorm(h); for (const [k,f] of CSV_COLS) { if (!(k in map) && !used.has(i) && f(n)) { map[k]=i; used.add(i); break; } } });
+      // Ligne d'en-têtes = celle qui contient le plus de colonnes reconnues (parmi les 15 premières lignes)
+      let hi = -1, best = 0;
+      rows.slice(0,15).forEach((r,i) => { const sc = Object.keys(csvMapColumns(r, i>0?rows[i-1]:null)).length; if (sc > best) { best = sc; hi = i; } });
+      if (hi < 0) throw new Error('aucune colonne reconnue (athlète, date, tests…)');
+      const map = csvMapColumns(rows[hi], hi>0 ? rows[hi-1] : null);
+      if (!('nom' in map || 'nomfam' in map)) throw new Error('colonne « Athlète » / « Nom » introuvable');
+      if (!CSV_TEST_KEYS.some(k => (k==='poids' ? ('poids' in map || 'poids_n' in map) : k in map))) throw new Error('aucune colonne de test reconnue (CMJ, SJ, squat, VIFT…) — rien n\'a été importé');
+
       const defDate = document.getElementById('csv-date').value || new Date().toISOString().slice(0,10);
       const get = (r,k) => (k in map) ? r[map[k]] : null;
+      const hasFam = 'nomfam' in map;   // export Kinvent : « Nom » = prénom, « Nom de famille » = nom
+      const hasTests = a => a.sessions.some(s => csvHasData(s));
 
       let nNew=0, nSessNew=0, nSessUpd=0, nSkip=0;
-      const findAth = nom => appData.athletes.find(a => csvNorm(a.nom) === csvNorm(nom));
       let nextId = Math.max(0, ...appData.athletes.map(a=>+a.id||0)) + 1;
+      const touched = new Set();
 
       rows.slice(hi+1).forEach(r => {
-        let nom = String(get(r,'nom')??'').trim();
-        if (!nom) { nSkip++; return; }
-        const prenom = String(get(r,'prenom')??'').trim();
-        if (prenom) nom = `${nom} ${prenom}`;
-        let a = findAth(nom);
-        if (!a) { a = { id: nextId++, nom: nom.toUpperCase() === nom ? nom : nom, sessions: [] }; appData.athletes.push(a); nNew++; }
+        let fam = String(get(r, hasFam?'nomfam':'nom')??'').trim();
+        let pre = String(hasFam ? get(r,'nom') : get(r,'prenom')).trim();
+        if (pre==='null') pre='';
+        if (!fam && !pre) { nSkip++; return; }
+        if (!fam) { fam = pre; pre = ''; }
+        const full = pre ? `${fam.toUpperCase()} ${pre}` : fam;
+
+        // Recherche de l'athlète : nom complet, puis nom seul (anciens fichiers), puis fiche vide créée par un import raté (prénom seul)
+        let a = appData.athletes.find(x => csvNorm(x.nom) === csvNorm(full));
+        if (!a && pre) {
+          const byFam = appData.athletes.filter(x => csvNorm(x.nom) === csvNorm(fam));
+          if (byFam.length === 1) { a = byFam[0]; a.nom = full; }
+        }
+        if (!a && pre) {
+          const byPre = appData.athletes.filter(x => csvNorm(x.nom) === csvNorm(pre) && !hasTests(x) && !touched.has(x.id));
+          if (byPre.length === 1) { a = byPre[0]; a.nom = full; }
+        }
+        if (!a) { a = { id: nextId++, nom: full, sessions: [] }; appData.athletes.push(a); nNew++; }
+        touched.add(a.id);
+        // Séances vides (sans aucun résultat) : supprimées pour ne pas fausser « dernière séance »
+        a.sessions = a.sessions.filter(s => csvHasData(s));
+
         const dob = csvDate(get(r,'dob')); if (dob && !a.dob) a.dob = dob;
         let t = csvNum(get(r,'taille')); if (t!=null) { if (t<3) t=Math.round(t*100); if(!a.taille) a.taille = t; }
         const poste = String(get(r,'poste')??'').trim(); if (poste && !a.poste) a.poste = poste;
 
         const date = csvDate(get(r,'date')) || defDate;
         const vals = {};
-        ['poids','cmj_h','cmj_pmax_kg','sj_h','sj_pmax_kg','squat','squat_pdc','test_aus','t_test','vift','vo2max'].forEach(k => { const v = csvNum(get(r,k)); if (v!=null) vals[k]=v; });
+        CSV_TEST_KEYS.forEach(k => { const v = csvNum(get(r,k)); if (v!=null) vals[k]=v; });
+        if (vals.poids==null) { const pn = csvNum(get(r,'poids_n')); if (pn!=null) vals.poids = +(pn/9.81).toFixed(1); }
+        ['cmj_h','cmj_pmax_kg','cmj_fmax_kg','sj_h','sj_pmax_kg','sj_fmax_kg'].forEach(k => { if (vals[k]!=null) vals[k] = +vals[k].toFixed(2); });
+        ['cmj_vmax','sj_vmax'].forEach(k => { if (vals[k]!=null) vals[k] = +vals[k].toFixed(3); });
+        if (!csvHasData(vals)) { nSkip++; return; }
         let s = a.sessions.find(x => x.date === date);
         if (s) { Object.assign(s, vals); nSessUpd++; }
         else { s = Object.assign({ id: uid(), date }, vals); a.sessions.push(s); nSessNew++; }
-        // Force relative = squat / poids (comme dans le formulaire)
         if (s.squat && s.poids) s.squat_pdc = +(s.squat / s.poids).toFixed(2);
         enrichSession(s);
       });
       save(); renderManage();
-      const miss = Object.keys(map).length;
-      show(`✓ ${nNew} athlète(s) créé(s) · ${nSessNew} séance(s) créée(s) · ${nSessUpd} mise(s) à jour${nSkip?` · ${nSkip} ligne(s) ignorée(s)`:''}<br><span style="color:var(--muted)">${miss} colonne(s) reconnue(s) : ${Object.keys(map).join(', ')}</span>`, true);
+      const recog = Object.keys(map).map(k => CSV_LABELS[k]).filter(Boolean).join(', ');
+      show(`✓ ${nNew} athlète(s) créé(s) · ${nSessNew} séance(s) créée(s) · ${nSessUpd} mise(s) à jour${nSkip?` · ${nSkip} ligne(s) ignorée(s)`:''}<br><span style="color:var(--muted)">Reconnu : ${recog}</span>`, true);
     } catch(err) { show('✗ Erreur : ' + err.message, false); }
     event.target.value = '';
   };
@@ -1671,8 +1755,8 @@ function importCSV(event) {
 }
 
 function downloadCsvTemplate() {
-  const csv = 'Athlète;Date de naissance;Date de la séance;Poids (kg);Taille (cm);Poste;CMJ Hauteur (cm);CMJ Pmax (W/kg);SJ Hauteur (cm);SJ Pmax (W/kg);Squat (kg);Test Australien (N);T-Test (s);VIFT (km/h);VO2max (ml/kg/min)\n'
-            + 'DUPONT;12/02/2002;17/04/2026;77,4;185;Meneur;54,7;66,8;42,1;58,7;130;730;12,98;16,19;45\n';
+  const csv = 'Athlète;Date de naissance;Date de la séance;Poids (kg);Taille (cm);Poste;CMJ Hauteur (cm);CMJ Pmax (W/kg);CMJ Vmax (m/s);CMJ Fmax (N/kg);SJ Hauteur (cm);SJ Pmax (W/kg);SJ Vmax (m/s);SJ Fmax (N/kg);Squat (kg);Test Australien (N);T-Test (s);VIFT (km/h);VO2max (ml/kg/min)\n'
+            + 'DUPONT;12/02/2002;17/04/2026;77,4;185;Meneur;54,7;66,8;3,36;25,4;42,1;58,7;2,45;19,5;130;730;12,98;16,19;45\n';
   const url = URL.createObjectURL(new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8'}));
   const a = document.createElement('a'); a.href = url; a.download = 'modele-import-tests.csv'; a.click(); URL.revokeObjectURL(url);
 }
@@ -1687,6 +1771,10 @@ const TEST_CATEGORIES = [
     { key:'cmj_pmax_kg', label:'CMJ — Puissance max', unit:'W/kg',     noteKey:'cmj_pmax', dec:1 },
     { key:'sj_h',        label:'SJ — Hauteur',        unit:'cm',       noteKey:'sj_h',     dec:1 },
     { key:'sj_pmax_kg',  label:'SJ — Puissance max',  unit:'W/kg',     noteKey:'sj_pmax',  dec:1 },
+    { key:'cmj_vmax',    label:'CMJ — Vitesse max',   unit:'m/s',      noteKey:null,       dec:2 },
+    { key:'cmj_fmax_kg', label:'CMJ — Force max rel.',unit:'N/kg',     noteKey:null,       dec:1 },
+    { key:'sj_vmax',     label:'SJ — Vitesse max',    unit:'m/s',      noteKey:null,       dec:2 },
+    { key:'sj_fmax_kg',  label:'SJ — Force max rel.', unit:'N/kg',     noteKey:null,       dec:1 },
   ]},
   { label:'Test de force', color:[80,30,10], tests:[
     { key:'squat_pdc',   label:'Force Squat / PDC',   unit:'',         noteKey:'squat_pdc',dec:2 },
@@ -1705,9 +1793,19 @@ function handleLogoUpload(e) {
   const file = e.target.files[0]; if (!file) return;
   const reader = new FileReader();
   reader.onload = ev => {
-    pdfLogoB64 = ev.target.result;
-    localStorage.setItem('bball_logo', pdfLogoB64);
-    renderLogoPreview();
+    // Réduit le logo (max 300 px, transparence conservée) pour garder des PDF légers
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 300 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      pdfLogoB64 = c.toDataURL('image/png');
+      localStorage.setItem('bball_logo', pdfLogoB64);
+      renderLogoPreview();
+    };
+    img.onerror = () => { pdfLogoB64 = ev.target.result; localStorage.setItem('bball_logo', pdfLogoB64); renderLogoPreview(); };
+    img.src = ev.target.result;
   };
   reader.readAsDataURL(file);
 }
@@ -1804,7 +1902,7 @@ async function generatePDF() {
     doc.rect(0,0,W,27,'F');
 
     if (pdfLogoB64) {
-      try { doc.addImage(pdfLogoB64,'PNG',M,2,20,23); } catch {}
+      try { doc.addImage(pdfLogoB64,'PNG',M,2,20,23,'logo','FAST'); } catch {}
     }
     const tx = pdfLogoB64 ? M+24 : M;
     doc.setTextColor(255,255,255);
@@ -1828,7 +1926,7 @@ async function generatePDF() {
     doc.setFillColor(237,240,255);
     doc.roundedRect(M, y, W-2*M, 9, 2, 2, 'F');
     doc.setFontSize(9); doc.setFont('helvetica','bold'); doc.setTextColor(23,32,80);
-    doc.text(`Score global : ${score!=null ? score.toFixed(1)+' /10' : '—'}`, M+4, y+6);
+    doc.text(`Score global : ${score>0 ? score.toFixed(1)+' /10' : '—'}`, M+4, y+6);
     doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(80,80,110);
     doc.text(`Poids : ${last?.poids ?? '—'} kg`, W-M-4, y+6, {align:'right'});
     y += 13;
@@ -1862,9 +1960,9 @@ async function generatePDF() {
         const avgN = t.noteKey ? teamAvgNote[t.noteKey] : null;
 
         const vStr = val  != null ? val.toFixed(t.dec)  + (t.unit?' '+t.unit:'') : '—';
-        const nStr = note != null ? note.toFixed(1)  : '—';
+        const nStr = (val != null && Number.isFinite(note)) ? note.toFixed(1)  : '—';
         const aStr = avgR != null ? avgR.toFixed(t.dec) + (t.unit?' '+t.unit:'') : '—';
-        const anStr= avgN != null ? avgN.toFixed(1)  : '—';
+        const anStr= (avgR != null && Number.isFinite(avgN)) ? avgN.toFixed(1)  : '—';
 
         if (ri%2===1) { doc.setFillColor(247,248,254); doc.rect(M,y,W-2*M,rowH,'F'); }
 

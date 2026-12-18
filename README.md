@@ -12,7 +12,7 @@ Application web de suivi physique et de statistiques de jeu pour le basketball �
   - Onglet **Évolution joueur** : courbe sur la saison + moyennes par match (points, Eval, rebonds, passes, interceptions, contres, balles perdues, minutes)
   - Onglet **Équipe** : totaux par match (points, Eval, rendement offensif = points / possessions) et ratios de rebonds offensif/défensif (si les stats de l'équipe adverse sont renseignées), plus les moyennes sur la saison
 - **Promotions** — menu en haut pour changer de promotion (2025-2026 à 2029), chacune avec ses propres données
-- **Import CSV** (dans Gérer) — import des résultats de tests dans la promotion affichée (athlètes créés ou complétés, modèle CSV téléchargeable), modifiable ensuite à la main
+- **Import CSV** (dans Gérer) — import des résultats de tests dans la promotion affichée (athlètes créés ou complétés, modèle CSV téléchargeable), modifiable ensuite à la main. Les exports Kinvent sont reconnus automatiquement : hauteur de saut, puissance max (W/kg), vitesse max (m/s) et force max relative (N/kg) pour le CMJ et le SJ, poids, dates
 - **Gérer** — fiches athlètes (date de naissance, taille, poids, poste, informations médicales), export/import JSON pour sauvegarde
 
 ## Stockage des données
